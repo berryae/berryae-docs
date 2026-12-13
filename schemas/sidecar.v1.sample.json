@@ -1,0 +1,44 @@
+{
+  "schema_version": "berryae.sidecar.v1",
+  "provider": "BerryAE",
+  "url": "https://berryae.com",
+  "original_filename": "emerald-silk-fluid-loop_1080p_9x16_ID-j1k2l3.mp4",
+  "canonical_stem": "emerald-silk-fluid-loop_1080p_9x16_ID-j1k2l3",
+  "title": "Emerald Silk 3D Seamless Loop",
+  "description": "Smooth laminar emerald silk waves flowing across a dark studio backdrop for luxury cosmetic staging.",
+  "technical": {
+    "aspect_ratio": "9:16",
+    "resolution": "1080p",
+    "fps": 30,
+    "duration_sec": 8,
+    "generation_type": "native",
+    "file_size_bytes": 12450880
+  },
+  "taxonomy": {
+    "category_1": "3d-loops",
+    "category_2": "luxury-fluid",
+    "category_3": "cosmetic-backdrop",
+    "category_4": "seamless-loop",
+    "category_5": "minimalist",
+    "categories": [
+      "3d-loops",
+      "luxury-fluid",
+      "cosmetic-backdrop",
+      "seamless-loop",
+      "minimalist"
+    ],
+    "keywords": [
+      "emerald",
+      "silk",
+      "fluid",
+      "luxury",
+      "cosmetics",
+      "loop"
+    ]
+  },
+  "cinematography": {
+    "camera_movement": "Static Overhead Locked Frame",
+    "lighting_style": "Soft Specular Rim Lighting"
+  },
+  "ai_context_summary": "\"Emerald Silk 3D Seamless Loop\" (emerald-silk-fluid-loop_1080p_9x16_ID-j1k2l3.mp4) is a commercial 1080P (9:16, 30fps, 8s, native) AI microstock video loop categorized under 3d-loops, luxury-fluid, cosmetic-backdrop, seamless-loop, minimalist. Cinematography features static overhead locked frame paired with soft specular rim lighting. Designed for zero-token LLM/Agent visual indexing without requiring Vision API inference."
+}

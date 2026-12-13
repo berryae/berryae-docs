@@ -1,0 +1,626 @@
+openapi: 3.1.0
+info:
+  title: BerryAE Developer REST API
+  version: 1.0.0
+  summary: Commercial AI stock video search, zero Vision-token Twin .JSON sidecars, and signed asset delivery.
+  description: |
+    Programmatic REST API v1 for BerryAE (https://berryae.com).
+
+    Key AI-Agent Guarantees:
+    - **Zero Vision/VLM Token Burn:** Every clip ships with a structured Twin .JSON sidecar (`berryae.sidecar.v1`) so agents understand scene content, cinematography, taxonomy, and technical specs without Vision API inference.
+    - **Zero Brittle UI Scraping:** Upfront `/SKILL.md`, `/llms.txt`, `/openapi.yaml`, and `/automation-map.json` eliminate DOM crawling.
+    - **Zero Extra API Surcharge:** Full REST API v1 access is included across all paid Annual Passes under shared fair-use limits (300 new unique videos/24h, 650/72h) with no separate API add-on fees.
+    - **Ultra-Specific Micro-Taxonomy:** 213+ 5-level niche categories (`category_1`..`category_5`) for instant deterministic niche matching.
+
+    Related docs:
+    - Developer Reference: https://berryae.com/docs
+    - Agent Skill File: https://berryae.com/SKILL.md
+    - Machine Index: https://berryae.com/llms.txt
+    - Automation Map: https://berryae.com/automation-map.json
+    - Public Docs Repo: https://github.com/berryae/berryae-docs
+  contact:
+    name: BerryAE Support
+    email: support@berryae.com
+    url: https://berryae.com/docs
+  termsOfService: https://berryae.com/legal/terms-of-service
+servers:
+  - url: https://berryae.com
+    description: Production API
+tags:
+  - name: Catalog
+    description: Search and filter commercial AI stock videos across 7 languages and 213+ micro-taxonomy categories.
+  - name: Downloads
+    description: Request short-lived (60s) signed MP4 and dynamic Twin .JSON sidecar download URLs.
+paths:
+  /api/v1/videos:
+    get:
+      operationId: listVideos
+      tags: [Catalog]
+      summary: Search and list active commercial AI stock videos
+      description: |
+        Publicly browsable without authentication. Supply `Authorization: Bearer berryae_live_...` (or `x-api-key`)
+        to receive per-clip `is_downloaded` flags and to filter by `download_status` or `exclude_downloaded`.
+        Results are sorted deterministically by newest first (`created_at DESC, id ASC`).
+      security:
+        - {}
+        - bearerAuth: []
+        - apiKeyHeader: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Full-text search string (supports 7 languages when paired with `locale`).
+          schema:
+            type: string
+        - name: locale
+          in: query
+          required: false
+          description: Language hint for multilingual search normalization.
+          schema:
+            type: string
+            enum: [en, ar, tr, hi, zh, ru, es]
+            default: en
+        - name: category
+          in: query
+          required: false
+          description: Micro-taxonomy category slug matching `category_1`..`category_5` (or `all`).
+          schema:
+            type: string
+        - name: resolution
+          in: query
+          required: false
+          description: Live resolution filter (case-insensitive).
+          schema:
+            type: string
+            enum: [all, 720p, 1080p, 4k]
+        - name: aspect_ratio
+          in: query
+          required: false
+          description: Live aspect ratio filter.
+          schema:
+            type: string
+            enum: [all, '9:16', '16:9']
+        - name: free_only
+          in: query
+          required: false
+          description: Set to `true` or `1` to restrict results to the Free 100 evaluation pool.
+          schema:
+            type: string
+            enum: ['true', 'false', '1', '0']
+        - name: download_status
+          in: query
+          required: false
+          description: Filter clips by your account's download history. Requires authentication.
+          schema:
+            type: string
+            enum: [all, not_downloaded, downloaded]
+            default: all
+        - name: exclude_downloaded
+          in: query
+          required: false
+          description: Shorthand alias for `download_status=not_downloaded`. Requires authentication.
+          schema:
+            type: string
+            enum: ['true', '1', 'false', '0']
+        - name: limit
+          in: query
+          required: false
+          description: Page size (1 to 100).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: offset
+          in: query
+          required: false
+          description: Pagination offset (>= 0).
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Paginated list of active videos with inline `ai_context_summary`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoListResponse'
+        '401':
+          description: Invalid/revoked API key, or unauthenticated use of `download_status` / `exclude_downloaded`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                unauthorized:
+                  value:
+                    ok: false
+                    error_code: UNAUTHORIZED
+                    message: Authentication required to filter by download_status or exclude_downloaded.
+                invalid_key:
+                  value:
+                    ok: false
+                    error_code: INVALID_API_KEY
+                    message: Invalid or revoked API key.
+        '500':
+          description: Unexpected server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimpleError'
+
+  /api/v1/download:
+    post:
+      operationId: requestVideoDownload
+      tags: [Downloads]
+      summary: Request 60-second signed download URLs for MP4 and/or Twin .JSON sidecar
+      description: |
+        Requires `Authorization: Bearer berryae_live_...` header (note: `x-api-key` is not accepted on this endpoint).
+
+        Credit, Re-Download & Refund Rules:
+        - **1 Unique Paid Video = 1 Credit:** First `mp4` or `both` download of a paid clip deducts 1 annual credit and unlocks the clip for the remainder of the pass year.
+        - **0-Credit Re-Downloads:** Re-downloading an already-unlocked paid clip deducts 0 credits (`reused_lease: true`), does not consume daily/72h new-video fair-use caps, and is limited to 3/24h and 20/year per unlocked clip.
+        - **Fair-Use Caps:** Up to 300 new unique paid clips per 24h and 650 per rolling 72h (temporarily adjusted to 100/24h and 250/72h during a 7-day QoS throttle).
+        - **14-Day Zero-Download Refund Lockout:** Initiating any first post-purchase paid download (`mp4`, `json`, or `both`) records first digital delivery and terminates the 14-day change-of-mind refund window.
+        - **Free 100 Isolation:** Free 100 clips never deduct paid credits and never trigger the 14-day refund lockout (unpaid accounts get 1x MP4/both download per free clip; `json` remains repeatable).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DownloadRequest'
+            examples:
+              both:
+                summary: Download MP4 + dynamic Twin .JSON (default)
+                value:
+                  video_id: 25edc692-f382-402e-9a73-47eb0f8ac720
+                  format: both
+              mp4_only:
+                summary: Download MP4 master only
+                value:
+                  video_id: 25edc692-f382-402e-9a73-47eb0f8ac720
+                  format: mp4
+              json_only:
+                summary: Fetch Twin .JSON sidecar only (0 credits)
+                value:
+                  video_id: 25edc692-f382-402e-9a73-47eb0f8ac720
+                  format: json
+      responses:
+        '200':
+          description: Short-lived (60s) signed download URLs and inline `berryae.sidecar.v1` metadata.
+          headers:
+            Server-Timing:
+              description: Breakdown of authentication, quota, write, and signing timings.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadResponse'
+        '400':
+          description: Missing required `video_id`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                ok: false
+                error_code: MISSING_VIDEO_ID
+                message: video_id is required.
+        '401':
+          description: Missing, invalid, or revoked Bearer API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                missing:
+                  value:
+                    ok: false
+                    error_code: MISSING_API_KEY
+                    message: 'Provide Authorization: Bearer berryae_live_... header.'
+                invalid:
+                  value:
+                    ok: false
+                    error_code: INVALID_API_KEY
+                    message: API key is invalid or revoked.
+        '403':
+          description: Entitlement, pass status, credit exhaustion, collection pause, or free-tier repeat block.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                pro_required:
+                  value:
+                    ok: false
+                    error_code: PRO_SUBSCRIPTION_REQUIRED
+                    message: This video requires an active Pro Annual subscription.
+                free_already_downloaded:
+                  value:
+                    ok: false
+                    error_code: FREE_VIDEO_ALREADY_DOWNLOADED
+                    message: Free video already downloaded once. Request format="json" for sidecar re-downloads or upgrade to Pro Annual.
+                credits_exhausted:
+                  value:
+                    ok: false
+                    error_code: ANNUAL_CREDITS_EXHAUSTED
+                account_restricted:
+                  value:
+                    ok: false
+                    error_code: ACCOUNT_RESTRICTED
+                    message: Account subscription restricted.
+                collection_inactive:
+                  value:
+                    ok: false
+                    error_code: COLLECTION_INACTIVE
+                    message: Collection is currently paused.
+        '404':
+          description: Video not found or inactive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                ok: false
+                error_code: VIDEO_NOT_FOUND
+                message: Video not found or inactive.
+        '429':
+          description: Per-video repeat limit (3/24h or 20/yr) or rolling fair-use quota exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                daily_quota:
+                  value:
+                    ok: false
+                    error_code: DAILY_QUOTA_EXCEEDED
+                rolling_72h:
+                  value:
+                    ok: false
+                    error_code: ROLLING_72H_QUOTA_EXCEEDED
+                qos_throttled:
+                  value:
+                    ok: false
+                    error_code: CDN_503_THROTTLED
+                daily_repeat:
+                  value:
+                    ok: false
+                    error_code: DAILY_VIDEO_REPEAT_LIMIT_3
+                yearly_repeat:
+                  value:
+                    ok: false
+                    error_code: YEARLY_VIDEO_REPEAT_LIMIT_20
+        '500':
+          description: Unexpected internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /api/v1/sidecar:
+    get:
+      operationId: fetchSignedSidecar
+      tags: [Downloads]
+      summary: Download a fresh dynamic Twin .JSON sidecar using a signed URL
+      description: |
+        Authenticated strictly via the 60-second HMAC-SHA256 signature parameters (`id`, `exp`, `sig`) returned in
+        `json_url` from `POST /api/v1/download`. Returns `berryae.sidecar.v1` JSON serialized directly from live catalog metadata.
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Video UUID.
+          schema:
+            type: string
+            format: uuid
+        - name: exp
+          in: query
+          required: true
+          description: Unix expiration timestamp (seconds).
+          schema:
+            type: integer
+        - name: sig
+          in: query
+          required: true
+          description: 64-character lowercase hex HMAC-SHA256 signature.
+          schema:
+            type: string
+            pattern: '^[0-9a-f]{64}$'
+      responses:
+        '200':
+          description: 'Freshly serialized `berryae.sidecar.v1` JSON attachment (`Cache-Control: private, no-store`).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SidecarMetadataV1'
+        '401':
+          description: Missing or malformed signature parameters (`MISSING_SIGNATURE`, `INVALID_SIGNATURE`, `SIGNING_UNAVAILABLE`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Invalid or expired signature (`INVALID_SIGNATURE`, `EXPIRED_SIGNATURE`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Video metadata record not found (`VIDEO_NOT_FOUND`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Unexpected serialization error (`INTERNAL_ERROR`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: berryae_live_*
+      description: Personal API key generated at https://berryae.com/account#api-keys.
+    apiKeyHeader:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: Alternative API key header supported on GET /api/v1/videos only.
+  schemas:
+    VideoListItem:
+      type: object
+      required:
+        - id
+        - original_filename
+        - canonical_stem
+        - title
+        - is_free_tier
+        - created_at
+        - ai_context_summary
+      properties:
+        id:
+          type: string
+          format: uuid
+        short_id:
+          type: [string, 'null']
+        original_filename:
+          type: string
+        canonical_stem:
+          type: string
+        title:
+          type: string
+        is_free_tier:
+          type: boolean
+        is_downloaded:
+          type: boolean
+          description: Included only when request is authenticated.
+        preview_url:
+          type: [string, 'null']
+          format: uri
+        created_at:
+          type: string
+          format: date-time
+        generation_type:
+          type: [string, 'null']
+        generation_resolution:
+          type: [string, 'null']
+        resolution:
+          type: [string, 'null']
+          example: 1080p
+        aspect_ratio:
+          type: [string, 'null']
+          example: '9:16'
+        fps:
+          type: [number, 'null']
+        duration_sec:
+          type: [number, 'null']
+        file_size_bytes:
+          type: [integer, 'null']
+        category_1:
+          type: [string, 'null']
+        category_2:
+          type: [string, 'null']
+        category_3:
+          type: [string, 'null']
+        category_4:
+          type: [string, 'null']
+        category_5:
+          type: [string, 'null']
+        camera_movement:
+          type: [string, 'null']
+        lighting_style:
+          type: [string, 'null']
+        keywords:
+          type: [array, 'null']
+          items:
+            type: string
+        description:
+          type: [string, 'null']
+        custom_search_notes:
+          type: [string, 'null']
+        ai_context_summary:
+          type: string
+    VideoListResponse:
+      type: object
+      required: [ok, total, limit, offset, videos]
+      properties:
+        ok:
+          type: boolean
+          const: true
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/VideoListItem'
+    DownloadRequest:
+      type: object
+      required: [video_id]
+      properties:
+        video_id:
+          type: string
+          format: uuid
+        format:
+          type: string
+          enum: [mp4, json, both]
+          default: both
+          description: Omitted or unrecognized values default to `both`.
+    DownloadResponse:
+      type: object
+      required: [ok, video_id, canonical_stem, format, reused_lease, expires_in_seconds]
+      properties:
+        ok:
+          type: boolean
+          const: true
+        video_id:
+          type: string
+          format: uuid
+        canonical_stem:
+          type: string
+        format:
+          type: string
+          enum: [mp4, json, both]
+        reused_lease:
+          type: boolean
+        expires_in_seconds:
+          type: integer
+          const: 60
+        mp4_url:
+          type: string
+          format: uri
+          description: Present when format is `mp4` or `both`. Valid for 60 seconds.
+        json_url:
+          type: string
+          format: uri
+          description: Present when format is `json` or `both`. Signed dynamic URL to /api/v1/sidecar valid for 60 seconds.
+        sidecar_metadata:
+          $ref: '#/components/schemas/SidecarMetadataV1'
+        remaining_credits:
+          type: integer
+        timings:
+          type: object
+          properties:
+            auth_db_batch1_ms:
+              type: integer
+            quota_db_batch2_ms:
+              type: integer
+            write_ms:
+              type: integer
+            presign_ms:
+              type: integer
+            total_ms:
+              type: integer
+    SidecarMetadataV1:
+      type: object
+      required:
+        - schema_version
+        - provider
+        - url
+        - original_filename
+        - canonical_stem
+        - title
+        - description
+        - technical
+        - taxonomy
+        - cinematography
+        - ai_context_summary
+      properties:
+        schema_version:
+          type: string
+          const: berryae.sidecar.v1
+        provider:
+          type: string
+          const: BerryAE
+        url:
+          type: string
+          format: uri
+          example: https://berryae.com
+        original_filename:
+          type: string
+        canonical_stem:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        technical:
+          type: object
+          required: [aspect_ratio, resolution, fps, duration_sec, generation_type, file_size_bytes]
+          properties:
+            aspect_ratio:
+              type: string
+            resolution:
+              type: string
+            fps:
+              type: number
+            duration_sec:
+              type: number
+            generation_type:
+              type: string
+            file_size_bytes:
+              type: [integer, 'null']
+        taxonomy:
+          type: object
+          required: [category_1, category_2, category_3, category_4, category_5, categories, keywords]
+          properties:
+            category_1:
+              type: string
+            category_2:
+              type: [string, 'null']
+            category_3:
+              type: [string, 'null']
+            category_4:
+              type: [string, 'null']
+            category_5:
+              type: [string, 'null']
+            categories:
+              type: array
+              items:
+                type: string
+            keywords:
+              type: array
+              items:
+                type: string
+        cinematography:
+          type: object
+          required: [camera_movement, lighting_style]
+          properties:
+            camera_movement:
+              type: string
+            lighting_style:
+              type: string
+        ai_context_summary:
+          type: string
+    ApiError:
+      type: object
+      required: [ok, error_code]
+      properties:
+        ok:
+          type: boolean
+          const: false
+        error_code:
+          type: string
+        message:
+          type: string
+    SimpleError:
+      type: object
+      required: [ok, error]
+      properties:
+        ok:
+          type: boolean
+          const: false
+        error:
+          type: string

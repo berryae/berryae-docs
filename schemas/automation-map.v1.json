@@ -1,0 +1,143 @@
+{
+  "platform": "BerryAE",
+  "schema": "berryae.automation-map.v1",
+  "site_url": "https://berryae.com",
+  "docs_url": "https://berryae.com/docs",
+  "skill_url": "https://berryae.com/SKILL.md",
+  "openapi_url": "https://berryae.com/openapi.yaml",
+  "llms_txt_url": "https://berryae.com/llms.txt",
+  "github_repo_url": "https://github.com/berryae/berryae-docs",
+  "recommended_sequence": [
+    "1. Prefer REST API v1 (https://berryae.com/api/v1/videos & POST https://berryae.com/api/v1/download) over browser automation whenever possible.",
+    "2. If automating the browser UI, navigate to https://berryae.com/ (no login wall for browsing) and click [data-agent-id=\"btn-scroll-to-catalog\"] (or open https://berryae.com/?q=<query> to reveal the catalog directly).",
+    "3. Optionally click [data-agent-id=\"tab-full-vault\"] or [data-agent-id=\"tab-free-100\"].",
+    "4. Fill [data-agent-id=\"catalog-search-input\"] and click [data-agent-id=\"btn-catalog-search\"].",
+    "5. Click [data-agent-id=\"filter-resolution\"] [data-agent-value=\"1080p\"] (or 720p / 4k).",
+    "6. Click [data-agent-id=\"filter-aspect-ratio\"] [data-agent-value=\"9:16\"] (or 16:9).",
+    "7. (When signed in) Click [data-agent-id=\"filter-download-status\"] [data-agent-value=\"not_downloaded\"].",
+    "8. For single-clip downloads, hover the target [data-agent-id=\"video-card\"] (or click it to open the detail modal) before clicking [data-agent-id=\"btn-download-mp4\"] or [data-agent-id=\"btn-download-json\"]. For bulk ZIPs (signed in), check [data-agent-id=\"select-video-checkbox\"] and click [data-agent-id=\"btn-bulk-download-json-only\"] or [data-agent-id=\"btn-bulk-download-both\"]."
+  ],
+  "selectors": [
+    {
+      "selector": "[data-agent-id=\"btn-scroll-to-catalog\"]",
+      "zone": "Homepage Showcase Hero",
+      "element": "Button",
+      "purpose": "Reveals and smoothly scrolls from the above-the-fold BerryAE hero into #catalog-vault-section."
+    },
+    {
+      "selector": "[data-agent-id=\"card-ai-agents-hub\"]",
+      "zone": "Homepage Showcase Cards",
+      "element": "Link",
+      "purpose": "Navigates directly to /ai-agents (SKILL.md, Selector Map, REST API v1 docs)."
+    },
+    {
+      "selector": "[data-agent-id=\"catalog-search-input\"]",
+      "zone": "Catalog Hero",
+      "element": "Text Input",
+      "purpose": "Enter multilingual search keywords (EN/AR/TR/HI/ZH/RU/ES)."
+    },
+    {
+      "selector": "[data-agent-id=\"btn-catalog-search\"]",
+      "zone": "Catalog Hero",
+      "element": "Submit Button",
+      "purpose": "Submits the catalog search query immediately (or press Ctrl+K to focus input)."
+    },
+    {
+      "selector": "[data-agent-id=\"tab-free-100\"]",
+      "zone": "Sidebar Vault Status",
+      "element": "Button",
+      "purpose": "Switch catalog view to the 100 curated Free Test videos."
+    },
+    {
+      "selector": "[data-agent-id=\"tab-full-vault\"]",
+      "zone": "Sidebar Vault Status",
+      "element": "Button",
+      "purpose": "Switch catalog view to the full 6,141+ Pro Vault archive."
+    },
+    {
+      "selector": "[data-agent-id=\"filter-category\"]",
+      "zone": "Left Sidebar",
+      "element": "Container",
+      "purpose": "Holds dynamic micro-taxonomy buttons tagged with [data-agent-category=\"<slug>\"]."
+    },
+    {
+      "selector": "[data-agent-id=\"filter-resolution\"]",
+      "zone": "Top Filter Pill Bar",
+      "element": "Pill Group",
+      "purpose": "Filter live resolutions via child [data-agent-value=\"720p|1080p|4k\"] (growing 4K UHD library included with zero tier locks)."
+    },
+    {
+      "selector": "[data-agent-id=\"filter-aspect-ratio\"]",
+      "zone": "Top Filter Pill Bar",
+      "element": "Pill Group",
+      "purpose": "Filter aspect ratio via child [data-agent-value=\"9:16|16:9\"]."
+    },
+    {
+      "selector": "[data-agent-id=\"filter-download-status\"]",
+      "zone": "Top Filter Pill Bar (Signed In)",
+      "element": "Pill Group",
+      "purpose": "Filter previously downloaded clips via [data-agent-value=\"all|not_downloaded|downloaded\"].",
+      "notes": "Rendered only when signed in."
+    },
+    {
+      "selector": "[data-agent-id=\"video-card\"]",
+      "zone": "Video Grid",
+      "element": "Card Container",
+      "purpose": "Represents one asset; exposes data-video-stem=\"<canonical_stem>\"."
+    },
+    {
+      "selector": "[data-agent-id=\"select-video-checkbox\"]",
+      "zone": "Video Card Top-Left",
+      "element": "Checkbox (<input type=\"checkbox\">)",
+      "purpose": "Select clip for bulk ZIP assembly."
+    },
+    {
+      "selector": "[data-agent-id=\"btn-download-mp4\"]",
+      "zone": "Card Hover Dock & Detail Modal",
+      "element": "Button",
+      "purpose": "Direct single .mp4 download (enforces credit and re-download rules).",
+      "notes": "Inside the card hover dock (opacity-0 until card hover) and inside the open Video Detail Modal. Hover the parent [data-agent-id=\"video-card\"] first or click the card to open the detail modal before clicking."
+    },
+    {
+      "selector": "[data-agent-id=\"btn-download-mp4-json\"]",
+      "zone": "Detail Modal",
+      "element": "Button",
+      "purpose": "Download both signed .mp4 master and Twin .JSON sidecar together.",
+      "notes": "Rendered when the Video Detail Modal is open."
+    },
+    {
+      "selector": "[data-agent-id=\"btn-download-json\"]",
+      "zone": "Card Hover Dock & Detail Modal",
+      "element": "Button",
+      "purpose": "Download standalone Twin .JSON sidecar without MP4.",
+      "notes": "Inside the card hover dock (opacity-0 until card hover) and inside the open Video Detail Modal. Hover the parent [data-agent-id=\"video-card\"] first or open the detail modal before clicking."
+    },
+    {
+      "selector": "[data-agent-id=\"btn-bulk-download-both\"]",
+      "zone": "Floating Batch Bar",
+      "element": "Button",
+      "purpose": "Generate Just-In-Time signed ZIP containing MP4 + JSON pairs + 00_CATALOG_INDEX.csv.",
+      "notes": "Rendered once 1+ clips are checked; requires a signed-in account."
+    },
+    {
+      "selector": "[data-agent-id=\"btn-bulk-download-videos-only\"]",
+      "zone": "Floating Batch Bar",
+      "element": "Button",
+      "purpose": "Generate Just-In-Time signed ZIP containing MP4 files only + 00_CATALOG_INDEX.csv.",
+      "notes": "Rendered once 1+ clips are checked; requires a signed-in account."
+    },
+    {
+      "selector": "[data-agent-id=\"btn-bulk-download-json-only\"]",
+      "zone": "Floating Batch Bar",
+      "element": "Button",
+      "purpose": "Generate ultra-lightweight ZIP containing .JSON sidecars only + 00_CATALOG_INDEX.csv.",
+      "notes": "Rendered once 1+ clips are checked; requires a signed-in account."
+    },
+    {
+      "selector": "[data-agent-id=\"pricing-comparison-table\"]",
+      "zone": "/pricing Page",
+      "element": "Section",
+      "purpose": "Unified plan capability comparison checklist across Free 100, Starter, Pro, and Ultra."
+    }
+  ]
+}

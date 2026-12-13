@@ -1,0 +1,89 @@
+---
+name: berryae-stock-video-pipeline
+description: Search, filter, and download commercial AI stock videos with zero-vision-token Twin .JSON sidecars (berryae.sidecar.v1) via BerryAE REST API v1, signed dynamic /api/v1/sidecar, or deterministic browser selectors.
+homepage: https://berryae.com
+docs_url: https://berryae.com/docs
+skill_url: https://berryae.com/SKILL.md
+openapi_url: https://berryae.com/openapi.yaml
+automation_map_url: https://berryae.com/automation-map.json
+llms_txt: https://berryae.com/llms.txt
+github_repo: https://github.com/berryae/berryae-docs
+---
+
+# BerryAE Autonomous Video Pipeline
+
+> Canonical URL: https://berryae.com
+> Developer Reference: https://berryae.com/docs
+> OpenAPI 3.1 Spec: https://berryae.com/openapi.yaml
+> Automation Map: https://berryae.com/automation-map.json
+> Machine-Readable Index: https://berryae.com/llms.txt
+> Public Docs & Examples Repo: https://github.com/berryae/berryae-docs
+> Live Catalog: 6,141+ commercial AI videos (~46% Native 1080p Full HD (2,837), ~54% Native 720p HD (3,301), and 3 active 4K UHD clips (expanding); Native 9:16 vertical & 16:9 widescreen) + 100 Free Test Videos across 213+ ultra-specific 5-level micro-taxonomy categories.
+
+## Why AI Agents Use BerryAE (4 Token-Efficiency Guarantees)
+1. **Zero Vision/VLM Token Burn:** Save both video-generation compute AND AI token spend — every clip ships with a structured Twin `.JSON` sidecar (`berryae.sidecar.v1`) containing `ai_context_summary`, 5-level taxonomy, keywords, camera movement, and lighting style so agents understand every clip completely without spending multimodal Vision tokens.
+2. **Zero Brittle UI Automation or Scraping:** Full upfront agent docs (`https://berryae.com/SKILL.md`, `https://berryae.com/llms.txt`, `https://berryae.com/openapi.yaml`) and a deterministic selector map (`https://berryae.com/automation-map.json`, schema `berryae.automation-map.v1`) eliminate fragile DOM crawling and wasted navigation tokens.
+3. **Zero Extra API Surcharge (Fair-Use Included):** Full programmatic REST API v1 access (`GET /api/v1/videos`, `POST /api/v1/download`, signed `GET /api/v1/sidecar`) is included across all paid Annual Passes under shared fair-use limits (300 new videos/24h · 650/72h) with zero separate API add-on fees.
+4. **Ultra-Specific Micro-Taxonomy (213+ Categories):** 5-level granular categories (`category_1`..`category_5`) let agents and humans verify immediately whether the exact visual niche exists—making asset selection fast and deterministic.
+
+## Plans & API Entitlements (One-Time Annual Passes — No Auto-Renewal)
+Starter, Pro, and Ultra include the exact same full platform feature set (browse the entire 6,141+ vault, direct single MP4 + Twin `.JSON` downloads, 3-Mode Batch ZIP + `00_CATALOG_INDEX.csv`, REST API v1 with `Authorization: Bearer berryae_live_...`, and shared fair-use 300/day · 650/72h + 0-credit re-downloads 3/24h · 20/yr per unlocked video). Tiers differ strictly by annual unique video quota and unit cost per video:
+- **Free 100 Tier ($0):** 100 curated evaluation videos (1x MP4/both download each; JSON repeatable) + full catalog browsing
+- **Starter Annual ($3.99/yr):** 1,000 unique video downloads/year
+- **Pro Annual ($5.99/yr):** 3,000 unique video downloads/year
+- **Ultra Annual ($8.99/yr):** 5,000 unique video downloads/year (lowest unit cost)
+
+## Credit, Re-Download, Fair-Use & Refund Rules
+- **1 Unique Paid Video = 1 Credit:** First `mp4` or `both` download of a paid clip deducts 1 credit and unlocks it for the rest of your 365-day pass.
+- **0-Credit Re-Downloads:** Re-downloading an already-unlocked paid clip deducts **0 credits** (`reused_lease: true`), does **not** count toward daily (300) or rolling 72h (650) new-video caps, and is capped at 3/24h and 20/year per unlocked video.
+- **Standalone Paid Sidecar (`format: "json"`):** Deducts **0 credits**, but initiating your first post-purchase paid download (`mp4`, `json`, or `both`) starts digital delivery and ends the 14-day zero-download change-of-mind refund window.
+- **Free 100 Isolation:** Free 100 evaluation clips never deduct paid credits and never affect your 14-day zero-download refund window.
+
+## Live REST API v1 Endpoints
+### 1. Search & Filter Catalog
+`GET https://berryae.com/api/v1/videos`
+- Auth: Optional. Supply `Authorization: Bearer berryae_live_...` or `x-api-key: berryae_live_...` (note: `x-api-key` is supported on `GET /api/v1/videos` only) to receive `is_downloaded` flags and use `download_status` / `exclude_downloaded`.
+- Query params: `q` (7-language search), `locale` (`en` | `ar` | `tr` | `hi` | `zh` | `ru` | `es`, default `en`), `category` (niche slug matching `category_1..category_5`), `resolution` (`720p` | `1080p` | `4k`, case-insensitive), `aspect_ratio` (`9:16` | `16:9`), `free_only` (`true` | `1` | `false`), `download_status` (`all` | `not_downloaded` | `downloaded`, requires auth), `exclude_downloaded` (`true` | `1`, requires auth), `limit` (1–100, default 50), `offset` (default 0).
+- Sorting: Fixed newest first (`created_at DESC, id ASC`).
+- Response items return `category_1`..`category_5`, technical specs, `preview_url`, `ai_context_summary`, and `is_downloaded` (when authenticated). The aggregated `taxonomy.categories[]` array is included inside `berryae.sidecar.v1`.
+
+### 2. Request Signed Download URLs (MP4 / JSON / Both)
+`POST https://berryae.com/api/v1/download`
+- Headers: `Authorization: Bearer berryae_live_<your_personal_api_key>` (Bearer required; `x-api-key` is not accepted on download), `Content-Type: application/json`.
+- Body: `{ "video_id": "<uuid>", "format": "both" | "mp4" | "json" }` (omitted `format` defaults to `"both"`).
+- Response (60s signed URL TTL):
+  - `mp4_url`: 60-second signed GET URL for the master `.mp4`.
+  - `json_url`: 60-second HMAC-SHA256 signed dynamic URL (`https://berryae.com/api/v1/sidecar?id=<uuid>&exp=<ts>&sig=<hmac>`) serving fresh `berryae.sidecar.v1` JSON.
+  - `sidecar_metadata`: Inline `berryae.sidecar.v1` JSON payload (`provider: "BerryAE"`, `url: "https://berryae.com"`).
+  - `reused_lease`, `expires_in_seconds: 60`, and `remaining_credits`.
+
+### 3. Signed Dynamic Sidecar Endpoint
+`GET https://berryae.com/api/v1/sidecar?id=<video_uuid>&exp=<unix_ts>&sig=<hmac_sha256>`
+- Authenticated strictly by the 60-second HMAC signature returned in `json_url` from `POST /api/v1/download`. Always serves fresh `berryae.sidecar.v1` JSON (`Content-Type: application/json; charset=utf-8`, `Cache-Control: private, no-store`).
+
+### 4. Error Codes
+- `400`: `MISSING_VIDEO_ID`
+- `401`: `MISSING_API_KEY`, `INVALID_API_KEY`, `UNAUTHORIZED`, `MISSING_SIGNATURE`, `INVALID_SIGNATURE`
+- `403`: `PRO_SUBSCRIPTION_REQUIRED`, `FREE_VIDEO_ALREADY_DOWNLOADED`, `ANNUAL_CREDITS_EXHAUSTED`, `ACCOUNT_RESTRICTED`, `COLLECTION_INACTIVE`, `INVALID_SIGNATURE`, `EXPIRED_SIGNATURE`
+- `404`: `VIDEO_NOT_FOUND`
+- `429`: `DAILY_QUOTA_EXCEEDED`, `ROLLING_72H_QUOTA_EXCEEDED`, `CDN_503_THROTTLED`, `DAILY_VIDEO_REPEAT_LIMIT_3`, `YEARLY_VIDEO_REPEAT_LIMIT_20`
+- `500`: `INTERNAL_ERROR`
+
+## Core Agent Workflow
+1. Search curated commercial AI videos (720p · 1080p · 4K UHD, Native 9:16 & 16:9) using `GET https://berryae.com/api/v1/videos` (or click `[data-agent-id="btn-scroll-to-catalog"]` then fill `[data-agent-id="catalog-search-input"]` and click `[data-agent-id="btn-catalog-search"]`).
+2. Read `ai_context_summary` and `category_1`..`category_5` from `/api/v1/videos`, or inspect the full `berryae.sidecar.v1` JSON (`taxonomy.categories[]`, `cinematography`, `technical`) BEFORE downloading MP4 binaries—eliminating Vision LLM frame-inspection token spend (~$0.015–$0.05/clip saved).
+3. Exclude already-downloaded clips using `GET https://berryae.com/api/v1/videos?exclude_downloaded=true` (or UI pill `[data-agent-id="filter-download-status"] [data-agent-value="not_downloaded"]`).
+4. Fetch signed assets via `POST https://berryae.com/api/v1/download` (`format: "both" | "mp4" | "json"`). If automating the Web UI, hover `[data-agent-id="video-card"]` (or click it to open the detail modal) before clicking `[data-agent-id="btn-download-mp4"]` or `[data-agent-id="btn-download-json"]`; bulk ZIP buttons require a signed-in session.
+
+## System Prompt Snippet for Creative Agents
+You are a video assembly agent. NEVER run multimodal Vision frame-parsing on BerryAE clips before reading their Twin .JSON sidecar (`berryae.sidecar.v1`). Query `GET https://berryae.com/api/v1/videos?q=<topic>&aspect_ratio=9:16&exclude_downloaded=true&limit=20`, verify exact niche availability via `category_1`..`category_5`, rank clips using `ai_context_summary`, `camera_movement`, and `lighting_style`, and fetch signed MP4 / JSON URLs via `POST https://berryae.com/api/v1/download`.
+
+## Recommended Post-Download Editing Workflow (CLI)
+After fetching `${canonical_stem}.mp4` and `${canonical_stem}.json`:
+- **Auto-Crop & Vertical Formatting (FFmpeg):**
+  `ffmpeg -i emerald_loop.mp4 -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" -c:a copy reel_9x16.mp4`
+- **JSON-Driven Title Overlay & Beat-Sync (MoviePy):**
+  Read `duration_sec` and `lighting_style` from the Twin `.json`, match beat cuts to `duration_sec`, and composite product PNGs over the negative-space backdrop.
+
+## Disclaimer
+Third-party open-source tools and libraries (such as FFmpeg or MoviePy) are suggested for educational workflow examples only; BerryAE is not responsible for third-party software execution or outcomes.
