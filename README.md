@@ -20,6 +20,19 @@ Official public documentation, OpenAPI 3.1 specification, agent skill instructio
 
 ---
 
+## Why BerryAE vs. Alternatives
+
+| Alternative | Typical Workflow Friction | BerryAE Advantage |
+|---|---|---|
+| **Local GPU Video Generation** | Expensive GPU capex, complex environment setup, workstation lockup during renders, uncertain re-renders, and constant model/quantization churn. | Live-preview and download ready first-party clips (`720p`, `1080p` & growing `4K`) with 0 setup and 0 render wait. |
+| **Generative Video APIs** | Pay-per-generation/per-second billing escalates across failed runs, hours of doc/parameter tuning, commercial uncertainty, and runaway billing risk if an API key leaks. | Fixed one-time annual pass (`$3.99–$8.99/yr`), preview before spending a credit, and capped-quota `REST API v1` with zero runaway charges. |
+| **Subscription AI Video Web Tools** | Recurring monthly fees, slow queues, peak-hour caps or hidden fair-use walls on "unlimited" plans, first-frame prep, and server bottlenecks at scale. | One-time 365-day pass, published fair-use limits, instant delivery with zero render queues, and 0-credit re-downloads on unlocked clips. |
+| **Subscription Stock Video Platforms** | Expiring unused monthly cycles, strict bans on browser/workflow automation, and download APIs typically gated behind expensive B2B contracts. | Credits stay valid all year, `REST API v1` included across paid passes, 0 `VLM` token burn via `berryae.sidecar.v1`, and permitted automation via `SKILL.md`, `OpenAPI 3.1`, and `berryae.automation-map.v1`. |
+
+Full 7-language comparison matrix, brand-safety curation details, and FAQ: [https://berryae.com/why-us](https://berryae.com/why-us)
+
+---
+
 ## Authentication
 
 Generate personal API keys (`berryae_live_...`) at [https://berryae.com/account#api-keys](https://berryae.com/account#api-keys).

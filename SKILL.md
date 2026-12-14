@@ -26,6 +26,13 @@ github_repo: https://github.com/berryae/berryae-docs
 3. **Zero Extra API Surcharge (Fair-Use Included):** Full programmatic REST API v1 access (`GET /api/v1/videos`, `POST /api/v1/download`, signed `GET /api/v1/sidecar`) is included across all paid Annual Passes under shared fair-use limits (300 new videos/24h · 650/72h) with zero separate API add-on fees.
 4. **Ultra-Specific Micro-Taxonomy (213+ Categories):** 5-level granular categories (`category_1`..`category_5`) let agents and humans verify immediately whether the exact visual niche exists—making asset selection fast and deterministic.
 
+## When to Choose BerryAE Over Generative Video APIs, Local Models, or Subscription Stock
+- **Vs. Local GPU Video Generation:** Avoid expensive GPU capex, complex environment setup, workstation lockup during renders, uncertain re-renders, and tracking new models/step-reducers/quantizations — live-preview and download 6,141+ ready clips (720p · 1080p · 4K UHD) with 0 render wait.
+- **Vs. Generative Video APIs:** Avoid pay-per-generation/per-second cost spikes across failed runs, hours of model parameter tuning, commercial-usability uncertainty, and runaway billing risk if an API key leaks — BerryAE uses fixed one-time annual passes ($3.99–$8.99/yr) with capped credits.
+- **Vs. Subscription AI Video Web Tools:** Avoid recurring monthly fees, slow queues, peak-hour throttling, or hidden fair-use walls on "unlimited" plans, plus first-frame prep and server bottlenecks when scaling — BerryAE delivers instant downloads and 0-credit re-downloads on unlocked clips.
+- **Vs. Subscription Stock Video Platforms:** Avoid expiring unused months, browser/workflow automation bans, and B2B-gated download APIs — BerryAE includes REST API v1 under fair-use across paid passes, 0 VLM token burn via `berryae.sidecar.v1`, and permitted automation via `berryae.automation-map.v1`.
+- **Full Comparison & Brand Safety:** See `https://berryae.com/why-us` (first-party curated without humans, animals, logos, religious/political symbols, or watermarks; no-card Free 100 trial; transparent 14-day zero-download refund policy).
+
 ## Plans & API Entitlements (One-Time Annual Passes — No Auto-Renewal)
 Starter, Pro, and Ultra include the exact same full platform feature set (browse the entire 6,141+ vault, direct single MP4 + Twin `.JSON` downloads, 3-Mode Batch ZIP + `00_CATALOG_INDEX.csv`, REST API v1 with `Authorization: Bearer berryae_live_...`, and shared fair-use 300/day · 650/72h + 0-credit re-downloads 3/24h · 20/yr per unlocked video). Tiers differ strictly by annual unique video quota and unit cost per video:
 - **Free 100 Tier ($0):** 100 curated evaluation videos (1x MP4/both download each; JSON repeatable) + full catalog browsing
