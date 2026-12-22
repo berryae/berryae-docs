@@ -40,7 +40,10 @@ paths:
       description: |
         Publicly browsable without authentication. Supply `Authorization: Bearer berryae_live_...` (or `x-api-key`)
         to receive per-clip `is_downloaded` flags and to filter by `download_status` or `exclude_downloaded`.
-        Results are sorted deterministically by newest first (`created_at DESC, id ASC`).
+        When `q` is provided, BerryAE runs multilingual **hybrid AI semantic + keyword search** (`search_mode=hybrid`, default)
+        understanding mood, lighting, camera motion, and 100+ languages; pass `search_mode=keyword` for pure keyword matching.
+        Fair-use semantic rate-limiting never returns HTTP 429 — it degrades silently to keyword full-text search
+        (`search_mode_used: "keyword_fallback"`). Results are ranked by relevance for hybrid queries, or newest first (`created_at DESC, id ASC`).
       security:
         - {}
         - bearerAuth: []
@@ -49,13 +52,21 @@ paths:
         - name: q
           in: query
           required: false
-          description: Full-text search string (supports 7 languages when paired with `locale`).
+          description: Multilingual natural-language or keyword query (understands mood, lighting, camera motion, and 100+ languages in default `hybrid` mode).
           schema:
             type: string
+        - name: search_mode
+          in: query
+          required: false
+          description: Search engine mode. `hybrid` (default) blends multilingual AI semantic search with keyword full-text matching (falling back silently to keyword search under fair-use limits, never HTTP 429); `keyword` forces exact full-text keyword matching.
+          schema:
+            type: string
+            enum: [hybrid, keyword]
+            default: hybrid
         - name: locale
           in: query
           required: false
-          description: Language hint for multilingual search normalization.
+          description: Language hint for keyword normalization fallback.
           schema:
             type: string
             enum: [en, ar, tr, hi, zh, ru, es]
@@ -462,6 +473,10 @@ components:
           type: integer
         offset:
           type: integer
+        search_mode_used:
+          type: string
+          enum: [hybrid, keyword, keyword_fallback]
+          description: Actual search engine mode used for this request (`keyword_fallback` indicates silent fair-use degradation to keyword search, never HTTP 429).
         videos:
           type: array
           items:

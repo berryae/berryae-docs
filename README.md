@@ -48,7 +48,7 @@ Generate personal API keys (`berryae_live_...`) at [https://berryae.com/account#
 
 | Method & Path | Auth | Summary |
 |---|---|---|
-| `GET /api/v1/videos` | Optional | Search & filter live clips (`q`, `locale`, `category`, `resolution=720p\|1080p\|4k`, `aspect_ratio=9:16\|16:9`, `free_only`, `download_status`, `exclude_downloaded`, `limit`, `offset`). Sorted newest first (`created_at DESC, id ASC`). Returns `category_1..category_5` and inline `ai_context_summary`. |
+| `GET /api/v1/videos` | Optional | Search & filter live clips with default multilingual **hybrid AI semantic + keyword search** (`q`, `search_mode=hybrid\|keyword`, `locale`, `category`, `resolution=720p\|1080p\|4k`, `aspect_ratio=9:16\|16:9`, `free_only`, `download_status`, `exclude_downloaded`, `limit`, `offset`). Understands mood, lighting, camera motion, and 100+ languages; fair-use semantic limits never return HTTP 429 and fall back silently to `search_mode_used: "keyword_fallback"`. Relevance-ranked for hybrid `q` queries, newest first otherwise. Returns `search_mode_used`, `category_1..category_5`, and inline `ai_context_summary`. |
 | `POST /api/v1/download` | Bearer Required | Body `{ "video_id": "<uuid>", "format": "both" \| "mp4" \| "json" }` (default `"both"`). Returns 60-second signed `mp4_url`, 60-second signed dynamic `json_url`, inline `sidecar_metadata` (`berryae.sidecar.v1`), `reused_lease`, and `remaining_credits`. |
 | `GET /api/v1/sidecar` | Signed URL | Query `id`, `exp`, `sig` from `json_url`. Returns fresh `berryae.sidecar.v1` JSON (`Cache-Control: private, no-store`). |
 

@@ -23,6 +23,7 @@ def main() -> None:
     params = urllib.parse.urlencode(
         {
             "q": "gold",
+            "search_mode": os.environ.get("BERRYAE_SEARCH_MODE", "hybrid"),
             "locale": "en",
             "aspect_ratio": "9:16",
             "resolution": "1080p",
@@ -37,7 +38,7 @@ def main() -> None:
     with urllib.request.urlopen(search_req, timeout=15) as resp:
         search_data = json.loads(resp.read().decode("utf-8"))
         print(
-            f"[search] status={resp.status} total={search_data['total']} returned={len(search_data['videos'])}"
+            f"[search] status={resp.status} mode={search_data.get('search_mode_used', 'hybrid')} total={search_data['total']} returned={len(search_data['videos'])}"
         )
 
     videos = search_data.get("videos") or []

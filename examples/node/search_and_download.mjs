@@ -14,6 +14,7 @@ const SEARCH_ONLY = process.argv.includes('--search-only');
 async function main() {
   const searchParams = new URLSearchParams({
     q: 'gold',
+    search_mode: process.env.BERRYAE_SEARCH_MODE || 'hybrid', // "hybrid" (default) | "keyword"
     locale: 'en',
     aspect_ratio: '9:16',
     resolution: '1080p',
@@ -32,7 +33,7 @@ async function main() {
 
   const searchData = await searchRes.json();
   console.log(
-    `[search] status=${searchRes.status} total=${searchData.total} returned=${searchData.videos.length}`
+    `[search] status=${searchRes.status} mode=${searchData.search_mode_used || 'hybrid'} total=${searchData.total} returned=${searchData.videos.length}`
   );
 
   const first = searchData.videos[0];
