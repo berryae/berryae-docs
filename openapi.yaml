@@ -10,7 +10,7 @@ info:
     - **Zero Vision/VLM Token Burn:** Every clip ships with a structured Twin .JSON sidecar (`berryae.sidecar.v1`) so agents understand scene content, cinematography, taxonomy, and technical specs without Vision API inference.
     - **Zero Brittle UI Scraping:** Upfront `/SKILL.md`, `/llms.txt`, `/openapi.yaml`, and `/automation-map.json` eliminate DOM crawling.
     - **Zero Extra API Surcharge:** Full REST API v1 access is included across all paid Annual Passes under shared fair-use limits (300 new unique videos/24h, 650/72h) with no separate API add-on fees.
-    - **Ultra-Specific Micro-Taxonomy:** 213+ 5-level niche categories (`category_1`..`category_5`) for instant deterministic niche matching.
+    - **Ultra-Specific Micro-Taxonomy:** 30 zero-overlap Easy Categories (1-to-1 across 74 canonical `category_1` slugs) and 180+ 5-level niche categories (`category_1`..`category_5`) for instant deterministic niche matching.
 
     Related docs:
     - Developer Reference: https://berryae.com/docs
@@ -94,10 +94,17 @@ paths:
         - name: free_only
           in: query
           required: false
-          description: Set to `true` or `1` to restrict results to the Free 100 evaluation pool.
+          description: Set to `true` or `1` to restrict results to the Free Tier sample pool (alias `tier=free` also supported).
           schema:
             type: string
             enum: ['true', 'false', '1', '0']
+        - name: tier
+          in: query
+          required: false
+          description: Optional shorthand alias (`tier=free` restricts results to the Free Tier sample pool).
+          schema:
+            type: string
+            enum: [free]
         - name: download_status
           in: query
           required: false
@@ -174,7 +181,7 @@ paths:
         - **0-Credit Re-Downloads:** Re-downloading an already-unlocked paid clip deducts 0 credits (`reused_lease: true`), does not consume daily/72h new-video fair-use caps, and is limited to 3/24h and 20/year per unlocked clip.
         - **Fair-Use Caps:** Up to 300 new unique paid clips per 24h and 650 per rolling 72h (temporarily adjusted to 100/24h and 250/72h during a 7-day QoS throttle).
         - **14-Day Zero-Download Refund Lockout:** Initiating any first post-purchase paid download (`mp4`, `json`, or `both`) records first digital delivery and terminates the 14-day change-of-mind refund window.
-        - **Free 100 Isolation:** Free 100 clips never deduct paid credits and never trigger the 14-day refund lockout (unpaid accounts get 1x MP4/both download per free clip; `json` remains repeatable).
+        - **Free Tier Isolation:** Free Tier sample clips never deduct paid credits and never trigger the 14-day refund lockout (unpaid accounts get 1x MP4/both download per free clip; `json` remains repeatable).
       security:
         - bearerAuth: []
       requestBody:

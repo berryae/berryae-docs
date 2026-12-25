@@ -16,7 +16,7 @@ Official public documentation, OpenAPI 3.1 specification, agent skill instructio
 1. **Zero Vision/VLM Token Burn:** Save both video-generation compute and AI token spend — every `.mp4` ships with a structured Twin `.JSON` sidecar (`berryae.sidecar.v1`) containing `ai_context_summary`, 5-level taxonomy, keywords, camera movement, lighting style, and technical specs so agents understand every clip completely without spending multimodal Vision tokens.
 2. **Zero Brittle Site Automation or Scraping:** Full upfront machine-readable docs (`/SKILL.md`, `/llms.txt`, `/openapi.yaml`, `/automation-map.json`) eliminate fragile DOM crawling and wasted navigation tokens.
 3. **Zero Extra API Surcharge (Fair-Use Included):** Full programmatic REST API v1 access is included across all paid Annual Passes under shared fair-use limits (300 new unique videos/24h, 650/72h) with zero separate API add-on fees.
-4. **Ultra-Specific Micro-Taxonomy (213+ Categories):** Granular 5-level categories (`category_1`..`category_5`) let humans and AI agents verify immediately whether the exact visual niche exists, making automation fast and deterministic.
+4. **Ultra-Specific Micro-Taxonomy (30 Zero-Overlap Easy Categories & 180+ Micro-Categories):** 30 strictly disjoint Easy Categories (1-to-1 across 74 canonical `category_1` slugs) plus granular 5-level categories (`category_1`..`category_5`) let humans and AI agents verify immediately whether the exact visual niche exists, making automation fast and deterministic.
 
 ---
 
@@ -48,7 +48,7 @@ Generate personal API keys (`berryae_live_...`) at [https://berryae.com/account#
 
 | Method & Path | Auth | Summary |
 |---|---|---|
-| `GET /api/v1/videos` | Optional | Search & filter live clips with default multilingual **hybrid AI semantic + keyword search** (`q`, `search_mode=hybrid\|keyword`, `locale`, `category`, `resolution=720p\|1080p\|4k`, `aspect_ratio=9:16\|16:9`, `free_only`, `download_status`, `exclude_downloaded`, `limit`, `offset`). Understands mood, lighting, camera motion, and 100+ languages; fair-use semantic limits never return HTTP 429 and fall back silently to `search_mode_used: "keyword_fallback"`. Relevance-ranked for hybrid `q` queries, newest first otherwise. Returns `search_mode_used`, `category_1..category_5`, and inline `ai_context_summary`. |
+| `GET /api/v1/videos` | Optional | Search & filter live clips with default multilingual **hybrid AI semantic + keyword search** (`q`, `search_mode=hybrid\|keyword`, `locale`, `category`, `resolution=720p\|1080p\|4k`, `aspect_ratio=9:16\|16:9`, `free_only` / `tier=free`, `download_status`, `exclude_downloaded`, `limit`, `offset`). Understands mood, lighting, camera motion, and 100+ languages; fair-use semantic limits never return HTTP 429 and fall back silently to `search_mode_used: "keyword_fallback"`. Relevance-ranked for hybrid `q` queries, newest first otherwise. Returns `search_mode_used`, `category_1..category_5`, and inline `ai_context_summary`. |
 | `POST /api/v1/download` | Bearer Required | Body `{ "video_id": "<uuid>", "format": "both" \| "mp4" \| "json" }` (default `"both"`). Returns 60-second signed `mp4_url`, 60-second signed dynamic `json_url`, inline `sidecar_metadata` (`berryae.sidecar.v1`), `reused_lease`, and `remaining_credits`. |
 | `GET /api/v1/sidecar` | Signed URL | Query `id`, `exp`, `sig` from `json_url`. Returns fresh `berryae.sidecar.v1` JSON (`Cache-Control: private, no-store`). |
 
@@ -59,7 +59,7 @@ Generate personal API keys (`berryae_live_...`) at [https://berryae.com/account#
 - **1 Unique Paid Video = 1 Credit:** First `mp4` or `both` download of a paid clip deducts 1 credit and unlocks that clip for your 365-day Annual Pass.
 - **0-Credit Re-Downloads:** Re-downloading an already-unlocked paid clip deducts **0 credits** (`reused_lease: true`), does not count toward daily/72h new-video caps, and allows up to **3/24h** and **20/year** per unlocked clip.
 - **Shared Fair-Use Caps:** Up to **300** new unique paid clips/24h and **650**/72h (temporarily **100**/24h and **250**/72h during a 7-day QoS throttle).
-- **14-Day Zero-Download Refund Window:** Initiating any first post-purchase paid download (`mp4`, `json`, or `both`) starts digital delivery and ends the 14-day change-of-mind refund window. Free 100 evaluation clips never deduct paid credits and never affect refund eligibility.
+- **14-Day Zero-Download Refund Window:** Initiating any first post-purchase paid download (`mp4`, `json`, or `both`) starts digital delivery and ends the 14-day change-of-mind refund window. Free Tier sample clips never deduct paid credits and never affect refund eligibility.
 
 ---
 

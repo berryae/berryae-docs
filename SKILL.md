@@ -18,7 +18,7 @@ github_repo: https://github.com/berryae/berryae-docs
 > Automation Map: https://berryae.com/automation-map.json
 > Machine-Readable Index: https://berryae.com/llms.txt
 > Public Docs & Examples Repo: https://github.com/berryae/berryae-docs
-> Live Catalog: 6,141+ commercial AI videos (~46% Native 1080p Full HD (2,837), ~54% Native 720p HD (3,301), and 3 active 4K UHD clips (expanding); Native 9:16 vertical & 16:9 widescreen) + 100 Free Test Videos across 172+ ultra-specific 5-level micro-taxonomy categories.
+> Live Catalog: 6,141+ commercial AI videos (~46% Native 1080p Full HD (2,837), ~54% Native 720p HD (3,301), and 3 active 4K UHD clips (expanding); Native 9:16 vertical & 16:9 widescreen) + Free Tier (100 curated sample videos) across 30 zero-overlap Easy Categories (1-to-1 across 74 canonical `category_1` slugs) and 172+ 5-level micro-taxonomy categories.
 
 ## Why AI Agents Use BerryAE (4 Token-Efficiency Guarantees)
 1. **Zero Vision/VLM Token Burn:** Save both video-generation compute AND AI token spend — every clip ships with a structured Twin `.JSON` sidecar (`berryae.sidecar.v1`) containing `ai_context_summary`, 5-level taxonomy, keywords, camera movement, and lighting style so agents understand every clip completely without spending multimodal Vision tokens.
@@ -31,11 +31,11 @@ github_repo: https://github.com/berryae/berryae-docs
 - **Vs. Generative Video APIs:** Avoid pay-per-generation/per-second cost spikes across failed runs, hours of model parameter tuning, commercial-usability uncertainty, and runaway billing risk if an API key leaks — BerryAE uses fixed one-time annual passes ($3.99–$8.99/yr) with capped credits.
 - **Vs. Subscription AI Video Web Tools:** Avoid recurring monthly fees, slow queues, peak-hour throttling, or hidden fair-use walls on "unlimited" plans, plus first-frame prep and server bottlenecks when scaling — BerryAE delivers instant downloads and 0-credit re-downloads on unlocked clips.
 - **Vs. Subscription Stock Video Platforms:** Avoid expiring unused months, browser/workflow automation bans, and B2B-gated download APIs — BerryAE includes REST API v1 under fair-use across paid passes, 0 VLM token burn via `berryae.sidecar.v1`, and permitted automation via `berryae.automation-map.v1`.
-- **Full Comparison & Brand Safety:** See `https://berryae.com/why-us` (first-party curated without humans, animals, logos, religious/political symbols, or watermarks; no-card Free 100 trial; transparent 14-day zero-download refund policy).
+- **Full Comparison & Brand Safety:** See `https://berryae.com/why-us` (first-party curated without humans, animals, logos, religious/political symbols, or watermarks; no-card Free Tier trial [100 curated clips]; transparent 14-day zero-download refund policy).
 
 ## Plans & API Entitlements (One-Time Annual Passes — No Auto-Renewal)
 Starter, Pro, and Ultra include the exact same full platform feature set (browse the entire 6,141+ vault, direct single MP4 + Twin `.JSON` downloads, 3-Mode Batch ZIP + `00_CATALOG_INDEX.csv`, REST API v1 with `Authorization: Bearer berryae_live_...`, and shared fair-use 300/day · 650/72h + 0-credit re-downloads 3/24h · 20/yr per unlocked video). Tiers differ strictly by annual unique video quota and unit cost per video:
-- **Free 100 Tier ($0):** 100 curated evaluation videos (1x MP4/both download each; JSON repeatable) + full catalog browsing
+- **Free Tier ($0):** 100 curated sample videos (1x MP4/both download each; JSON repeatable) + full catalog browsing
 - **Starter Annual ($3.99/yr):** 1,000 unique video downloads/year
 - **Pro Annual ($5.99/yr):** 3,000 unique video downloads/year
 - **Ultra Annual ($8.99/yr):** 5,000 unique video downloads/year (lowest unit cost)
@@ -44,13 +44,13 @@ Starter, Pro, and Ultra include the exact same full platform feature set (browse
 - **1 Unique Paid Video = 1 Credit:** First `mp4` or `both` download of a paid clip deducts 1 credit and unlocks it for the rest of your 365-day pass.
 - **0-Credit Re-Downloads:** Re-downloading an already-unlocked paid clip deducts **0 credits** (`reused_lease: true`), does **not** count toward daily (300) or rolling 72h (650) new-video caps, and is capped at 3/24h and 20/year per unlocked video.
 - **Standalone Paid Sidecar (`format: "json"`):** Deducts **0 credits**, but initiating your first post-purchase paid download (`mp4`, `json`, or `both`) starts digital delivery and ends the 14-day zero-download change-of-mind refund window.
-- **Free 100 Isolation:** Free 100 evaluation clips never deduct paid credits and never affect your 14-day zero-download refund window.
+- **Free Tier Isolation:** Free Tier sample clips never deduct paid credits and never affect your 14-day zero-download refund window.
 
 ## Live REST API v1 Endpoints
 ### 1. Search & Filter Catalog
 `GET https://berryae.com/api/v1/videos`
 - Auth: Optional. Supply `Authorization: Bearer berryae_live_...` or `x-api-key: berryae_live_...` (note: `x-api-key` is supported on `GET /api/v1/videos` only) to receive `is_downloaded` flags and use `download_status` / `exclude_downloaded`.
-- Query params: `q` (multilingual natural-language or keyword query — default `hybrid` mode understands mood, lighting, camera motion, and 100+ languages), `search_mode` (`hybrid` [default] | `keyword`), `locale` (`en` | `ar` | `tr` | `hi` | `zh` | `ru` | `es`, default `en`), `category` (niche slug matching `category_1..category_5`), `resolution` (`720p` | `1080p` | `4k`, case-insensitive), `aspect_ratio` (`9:16` | `16:9`), `free_only` (`true` | `1` | `false`), `download_status` (`all` | `not_downloaded` | `downloaded`, requires auth), `exclude_downloaded` (`true` | `1`, requires auth), `limit` (1–100, default 50), `offset` (default 0).
+- Query params: `q` (multilingual natural-language or keyword query — default `hybrid` mode understands mood, lighting, camera motion, and 100+ languages), `search_mode` (`hybrid` [default] | `keyword`), `locale` (`en` | `ar` | `tr` | `hi` | `zh` | `ru` | `es`, default `en`), `category` (niche slug matching `category_1..category_5`), `resolution` (`720p` | `1080p` | `4k`, case-insensitive), `aspect_ratio` (`9:16` | `16:9`), `free_only` (`true` | `1` | `false`, or alias `tier=free`), `download_status` (`all` | `not_downloaded` | `downloaded`, requires auth), `exclude_downloaded` (`true` | `1`, requires auth), `limit` (1–100, default 50), `offset` (default 0).
 - Hybrid Search & Silent Fallback: When `q` is provided, `search_mode=hybrid` (default) blends multilingual semantic search with strict keyword matching; fair-use semantic limits NEVER return HTTP 429 and silently degrade to keyword full-text search (`search_mode_used: "keyword_fallback"`). Pass `search_mode=keyword` for pure keyword matching.
 - Sorting: Relevance-ranked for hybrid `q` queries; newest first (`created_at DESC, id ASC`) otherwise.
 - Response includes `search_mode_used` (`hybrid` | `keyword` | `keyword_fallback`), and each video item returns `category_1`..`category_5`, technical specs, `preview_url`, `ai_context_summary`, and `is_downloaded` (when authenticated). The aggregated `taxonomy.categories[]` array is included inside `berryae.sidecar.v1`.

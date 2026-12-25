@@ -46,7 +46,7 @@
             "selector": "[data-agent-id=\"tab-free-100\"]",
             "zone": "Sidebar Vault Status",
             "element": "Button",
-            "purpose": "Switch catalog view to the 100 curated Free Test videos."
+            "purpose": "Switch catalog view to the curated Free Tier sample library."
         },
         {
             "selector": "[data-agent-id=\"tab-full-vault\"]",
@@ -137,7 +137,7 @@
             "selector": "[data-agent-id=\"pricing-comparison-table\"]",
             "zone": "/pricing Page",
             "element": "Section",
-            "purpose": "Unified plan capability comparison checklist across Free 100, Starter, Pro, and Ultra."
+            "purpose": "Unified plan capability comparison checklist across Free Tier, Starter, Pro, and Ultra."
         }
     ]
 }
