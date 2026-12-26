@@ -10,7 +10,7 @@ info:
     - **Zero Vision/VLM Token Burn:** Every clip ships with a structured Twin .JSON sidecar (`berryae.sidecar.v1`) so agents understand scene content, cinematography, taxonomy, and technical specs without Vision API inference.
     - **Zero Brittle UI Scraping:** Upfront `/SKILL.md`, `/llms.txt`, `/openapi.yaml`, and `/automation-map.json` eliminate DOM crawling.
     - **Zero Extra API Surcharge:** Full REST API v1 access is included across all paid Annual Passes under shared fair-use limits (300 new unique videos/24h, 650/72h) with no separate API add-on fees.
-    - **Ultra-Specific Micro-Taxonomy:** 30 zero-overlap Easy Categories (1-to-1 across 74 canonical `category_1` slugs) and 180+ 5-level niche categories (`category_1`..`category_5`) for instant deterministic niche matching.
+    - **Ultra-Specific Micro-Taxonomy:** 30 zero-overlap Easy Categories (1-to-1 across 74 canonical `category_1` slugs) and 180+ 5-level micro-taxonomy categories (`category_1`..`category_5`) for instant deterministic niche matching.
 
     Related docs:
     - Developer Reference: https://berryae.com/docs
@@ -28,7 +28,9 @@ servers:
     description: Production API
 tags:
   - name: Catalog
-    description: Search and filter commercial AI stock videos across 7 languages and 213+ micro-taxonomy categories.
+    description: Search, filter, and inspect commercial AI stock videos across 30 zero-overlap Easy Categories and 180+ 5-level micro-taxonomy categories.
+  - name: Account
+    description: Verify API keys and inspect live pass tier, remaining credits, and fair-use quota without exposing PII.
   - name: Downloads
     description: Request short-lived (60s) signed MP4 and dynamic Twin .JSON sidecar download URLs.
 paths:
@@ -77,13 +79,25 @@ paths:
           description: Micro-taxonomy category slug matching `category_1`..`category_5` (or `all`).
           schema:
             type: string
+        - name: easy
+          in: query
+          required: false
+          description: One of the 30 zero-overlap storefront Easy Category slugs (or `all`). Fetch `GET /api/v1/categories` for valid slugs.
+          schema:
+            type: string
+        - name: ids
+          in: query
+          required: false
+          description: Comma-separated list of 1 to 50 video UUIDs for batch pre-flight lookup.
+          schema:
+            type: string
         - name: resolution
           in: query
           required: false
           description: Live resolution filter (case-insensitive).
           schema:
             type: string
-            enum: [all, 720p, 1080p, 4k]
+            enum: [all, 720p, 1080p, 1440p, 2k, 4k]
         - name: aspect_ratio
           in: query
           required: false
@@ -144,6 +158,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VideoListResponse'
+        '400':
+          description: Invalid `easy` category slug (`INVALID_EASY_CATEGORY`) or malformed/`>50` `ids` list (`INVALID_IDS`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '401':
           description: Invalid/revoked API key, or unauthenticated use of `download_status` / `exclude_downloaded`.
           content:
@@ -167,6 +187,106 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SimpleError'
+
+  /api/v1/videos/{id}:
+    get:
+      operationId: getVideoById
+      tags: [Catalog]
+      summary: Inspect a single active clip by UUID, short_id, or canonical_stem
+      description: |
+        Publicly readable without authentication. Supply `Authorization: Bearer berryae_live_...` (or `x-api-key`)
+        to populate `video.is_downloaded`. Returns normalized clip metadata (public `preview_url` only, never raw master R2 URLs)
+        alongside the full inline `berryae.sidecar.v1` object.
+      security:
+        - {}
+        - bearerAuth: []
+        - apiKeyHeader: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Video UUID, `short_id`, or `canonical_stem`.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Single clip metadata and inline `berryae.sidecar.v1` sidecar object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoDetailResponse'
+        '401':
+          description: Invalid or revoked API key (`INVALID_API_KEY`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Video not found or inactive (`VIDEO_NOT_FOUND`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Unexpected server error (`INTERNAL_ERROR`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /api/v1/categories:
+    get:
+      operationId: listCategories
+      tags: [Catalog]
+      summary: List all 30 zero-overlap Easy Categories, 74 canonical category_1 slugs, and live catalog counts
+      description: |
+        Public, read-only, edge-cached discovery endpoint (`Cache-Control: public, s-maxage=300, stale-while-revalidate=600`).
+        Returns all 30 Easy Categories (1-to-1 partition across 74 canonical `category_1` slugs), live resolution counts,
+        aspect ratio counts, total catalog size, and live Free Tier sample pool count.
+      responses:
+        '200':
+          description: Live catalog taxonomy and breakdown summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriesResponse'
+        '500':
+          description: Unexpected server error (`INTERNAL_ERROR`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /api/v1/me:
+    get:
+      operationId: getAccountQuota
+      tags: [Account]
+      summary: Validate API key and inspect live tier, credits, and fair-use quota
+      description: |
+        Read-only endpoint for CLI/agent `whoami` and quota checks. Accepts `Authorization: Bearer berryae_live_...`
+        or `x-api-key`. Returns strictly non-PII operational metadata (`Cache-Control: private, no-store`; never exposes email or raw key).
+      security:
+        - bearerAuth: []
+        - apiKeyHeader: []
+      responses:
+        '200':
+          description: Validated key prefix, active tier, remaining credits, and rolling fair-use usage.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountMeResponse'
+        '401':
+          description: Missing or invalid API key (`MISSING_API_KEY`, `INVALID_API_KEY`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Unexpected server error (`INTERNAL_ERROR`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 
   /api/v1/download:
     post:
@@ -392,7 +512,7 @@ components:
       type: apiKey
       in: header
       name: x-api-key
-      description: Alternative API key header supported on GET /api/v1/videos only.
+      description: Alternative API key header supported on read-only GET /api/v1/videos, GET /api/v1/videos/{id}, and GET /api/v1/me endpoints.
   schemas:
     VideoListItem:
       type: object
@@ -646,3 +766,117 @@ components:
           const: false
         error:
           type: string
+    VideoDetailResponse:
+      type: object
+      required: [ok, video, sidecar_metadata]
+      properties:
+        ok:
+          type: boolean
+          const: true
+        video:
+          $ref: '#/components/schemas/VideoListItem'
+        sidecar_metadata:
+          $ref: '#/components/schemas/SidecarMetadataV1'
+    CategoriesResponse:
+      type: object
+      required: [ok, total_videos, free_tier_count, easy_categories, canonical_categories, resolutions, aspect_ratios]
+      properties:
+        ok:
+          type: boolean
+          const: true
+        total_videos:
+          type: integer
+        free_tier_count:
+          type: integer
+        unique_micro_categories_count:
+          type: integer
+        easy_categories:
+          type: array
+          items:
+            type: object
+            required: [slug, label, count, category_1_slugs]
+            properties:
+              slug:
+                type: string
+              label:
+                type: string
+              count:
+                type: integer
+              free_count:
+                type: integer
+              count_9_16:
+                type: integer
+              category_1_slugs:
+                type: array
+                items:
+                  type: string
+        canonical_categories:
+          type: array
+          items:
+            type: object
+            required: [slug, label, count]
+            properties:
+              slug:
+                type: string
+              label:
+                type: string
+              count:
+                type: integer
+              easy_category:
+                type: [string, 'null']
+        resolutions:
+          type: object
+          additionalProperties:
+            type: integer
+        aspect_ratios:
+          type: object
+          additionalProperties:
+            type: integer
+    AccountMeResponse:
+      type: object
+      required: [ok, user_id, key_prefix, tier, is_active_pass, credits, expires_at, fair_use, free_downloads_used, free_tier_pool_size]
+      properties:
+        ok:
+          type: boolean
+          const: true
+        user_id:
+          type: string
+          format: uuid
+        key_prefix:
+          type: string
+        tier:
+          type: string
+          enum: [free, tier_1, tier_2, tier_3]
+        is_active_pass:
+          type: boolean
+        credits:
+          type: object
+          required: [total, used, remaining]
+          properties:
+            total:
+              type: integer
+            used:
+              type: integer
+            remaining:
+              type: integer
+        expires_at:
+          type: [string, 'null']
+          format: date-time
+        fair_use:
+          type: object
+          required: [used_24h, limit_24h, used_72h, limit_72h, is_throttled]
+          properties:
+            used_24h:
+              type: integer
+            limit_24h:
+              type: integer
+            used_72h:
+              type: integer
+            limit_72h:
+              type: integer
+            is_throttled:
+              type: boolean
+        free_downloads_used:
+          type: integer
+        free_tier_pool_size:
+          type: integer
