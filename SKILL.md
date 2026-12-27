@@ -8,12 +8,16 @@ openapi_url: https://berryae.com/openapi.yaml
 automation_map_url: https://berryae.com/automation-map.json
 llms_txt: https://berryae.com/llms.txt
 github_repo: https://github.com/berryae/berryae-docs
+cli_package: "@berryae/cli"
+cli_npm: https://www.npmjs.com/package/@berryae/cli
+cli_repo: https://github.com/berryae/berryae-cli
 ---
 
 # BerryAE Autonomous Video Pipeline
 
 > Canonical URL: https://berryae.com
 > Developer Reference: https://berryae.com/docs
+> Official CLI: `@berryae/cli` (npm: https://www.npmjs.com/package/@berryae/cli · GitHub: https://github.com/berryae/berryae-cli)
 > OpenAPI 3.1 Spec: https://berryae.com/openapi.yaml
 > Automation Map: https://berryae.com/automation-map.json
 > Machine-Readable Index: https://berryae.com/llms.txt
@@ -45,6 +49,24 @@ Starter, Pro, and Ultra include the exact same full platform feature set (browse
 - **0-Credit Re-Downloads:** Re-downloading an already-unlocked paid clip deducts **0 credits** (`reused_lease: true`), does **not** count toward daily (300) or rolling 72h (650) new-video caps, and is capped at 3/24h and 20/year per unlocked video.
 - **Standalone Paid Sidecar (`format: "json"`):** Deducts **0 credits**, but initiating your first post-purchase paid download (`mp4`, `json`, or `both`) starts digital delivery and ends the 14-day zero-download change-of-mind refund window.
 - **Free Tier Isolation:** Free Tier sample clips never deduct paid credits and never affect your 14-day zero-download refund window.
+
+## Official CLI (`@berryae/cli`) — Zero-Dependency Node.js CLI for Terminals & AI Agents
+- **Install / Zero-Install:** `npm install -g @berryae/cli` or `npx @berryae/cli ...` (Node.js `>=18.18`, zero runtime dependencies).
+- **Package & Source:** https://www.npmjs.com/package/@berryae/cli · https://github.com/berryae/berryae-cli
+- **Authentication:** Set `BERRYAE_API_KEY="berryae_live_..."` for headless/CI/agent sessions (highest priority) or run `berryae auth login` (saved to `~/.berryae/config.json` with `0600` permissions). Verify quota with `berryae whoami --json`.
+- **Agent-Native Workflow:**
+  - Discover categories: `npx @berryae/cli categories --json`
+  - Hybrid semantic search: `npx @berryae/cli search "marble" --easy marble-pedestals --aspect 9:16 --limit 5 --json`
+  - Zero-Vision inspection: `npx @berryae/cli inspect <id> --sidecar` (prints `berryae.sidecar.v1` JSON)
+  - Read-only pre-flight: `npx @berryae/cli download <id...> --dry-run` (deducts 0 credits)
+  - Piped batch download (atomic `.part` -> `.mp4` + inline `berryae.sidecar.v1` `.json`):
+    `npx @berryae/cli search "gold liquid" --aspect 9:16 --exclude-downloaded --limit 5 --ids-only | npx @berryae/cli download --out ./clips --format both`
+- **Deterministic Exit Codes (`--json` emits structured JSON errors to stderr):**
+  - `0`: Success
+  - `1`: General / network / unexpected server error
+  - `2`: Usage error or HTTP `400`
+  - `3`: Missing or invalid API key (HTTP `401`)
+  - `4`: Plan entitlement, credit exhaustion, or fair-use quota limit (HTTP `403` / `429`)
 
 ## Live REST API v1 Endpoints
 ### 1. Search & Filter Catalog

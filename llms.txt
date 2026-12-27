@@ -1,6 +1,7 @@
 # BerryAE — AI-Native Commercial Microstock Video Infrastructure
 > URL: https://berryae.com
 > Developer Reference: https://berryae.com/docs
+> Official CLI: @berryae/cli (https://www.npmjs.com/package/@berryae/cli · https://github.com/berryae/berryae-cli)
 > Agent Skill Guide: https://berryae.com/SKILL.md
 > OpenAPI 3.1 Spec: https://berryae.com/openapi.yaml
 > Automation Map: https://berryae.com/automation-map.json
@@ -15,7 +16,9 @@
 
 ## Core Pages & Machine-Readable Docs
 - https://berryae.com/ — Public catalog storefront with Free Tier & Full Vault tabs, 30 zero-overlap Easy Categories (1-to-1 across 74 canonical category_1 slugs), 172+ micro-taxonomy categories, and multilingual hybrid semantic search
-- https://berryae.com/docs — Concise English developer reference (endpoints, error codes, credit/refund rules, runnable snippets)
+- https://berryae.com/docs — Concise English developer reference (official @berryae/cli, endpoints, error codes, credit/refund rules, runnable snippets)
+- https://www.npmjs.com/package/@berryae/cli — Official zero-dependency Node.js CLI (@berryae/cli) on npm
+- https://github.com/berryae/berryae-cli — Official @berryae/cli open-source repository (MIT)
 - https://berryae.com/SKILL.md — Public raw Markdown skill file for Claude Code, Cursor, OpenClaw, and autonomous agents
 - https://berryae.com/openapi.yaml — OpenAPI 3.1 YAML specification for REST API v1
 - https://berryae.com/automation-map.json — Machine-readable DOM selector map (berryae.automation-map.v1)
@@ -41,6 +44,15 @@ Each video includes a lightweight JSON sidecar with:
 - taxonomy: { category_1..5, categories[], keywords[] }
 - cinematography: { camera_movement, lighting_style }
 - ai_context_summary: Concise natural-language summary optimized for LLM indexing at $0 Vision tokens.
+
+## Official CLI (@berryae/cli)
+Zero-runtime-dependency Node.js (>=18.18) CLI for terminal workflows and autonomous AI agents:
+- Install or run zero-install: `npm install -g @berryae/cli` or `npx @berryae/cli ...`
+- npm: https://www.npmjs.com/package/@berryae/cli
+- GitHub: https://github.com/berryae/berryae-cli
+- Auth: `BERRYAE_API_KEY="berryae_live_..."` env var or `berryae auth login` (`~/.berryae/config.json`, 0600)
+- Key agent features: `--json` machine-readable output, `--ids-only` pipeable search IDs, `--dry-run` read-only download pre-flight, `inspect <id> --sidecar` for zero-Vision-token `berryae.sidecar.v1` metadata, and atomic `.mp4` + `berryae.sidecar.v1` `.json` streaming downloads.
+- Deterministic exit codes: `0` (OK), `1` (general/network), `2` (usage/HTTP 400), `3` (auth/HTTP 401), `4` (quota/entitlement/HTTP 403/429).
 
 ## Developer REST API v1 (Included at $0 Extra API Surcharge Under Fair Use)
 ### 1. Search & List Videos (With Multilingual Hybrid Semantic Search & Download Filtering)

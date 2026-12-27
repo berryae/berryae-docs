@@ -3,6 +3,7 @@
 Official public documentation, OpenAPI 3.1 specification, agent skill instructions (`SKILL.md`), deterministic automation map (`berryae.automation-map.v1`), and runnable integration examples for **[BerryAE](https://berryae.com)** — AI-native commercial microstock video infrastructure.
 
 - **Web Developer Reference:** https://berryae.com/docs
+- **Official CLI (`@berryae/cli`):** https://www.npmjs.com/package/@berryae/cli · https://github.com/berryae/berryae-cli
 - **Agent Skill File (`SKILL.md`):** https://berryae.com/SKILL.md
 - **Machine-Readable Index (`llms.txt`):** https://berryae.com/llms.txt
 - **OpenAPI 3.1 Spec:** https://berryae.com/openapi.yaml
@@ -79,6 +80,18 @@ Generate personal API keys (`berryae_live_...`) at [https://berryae.com/account#
 ---
 
 ## Quickstart Examples
+
+### Official CLI (`@berryae/cli` — Node.js 18.18+, zero runtime dependencies)
+```bash
+# Run zero-install via npx (or install globally: npm install -g @berryae/cli)
+npx @berryae/cli categories --json
+npx @berryae/cli search "marble" --easy marble-pedestals --aspect 9:16 --limit 5 --json
+
+# Pipe search IDs into atomic MP4 + berryae.sidecar.v1 JSON downloads (requires BERRYAE_API_KEY)
+BERRYAE_API_KEY="berryae_live_..." npx @berryae/cli search "gold liquid" --aspect 9:16 --exclude-downloaded --limit 5 --ids-only \
+  | BERRYAE_API_KEY="berryae_live_..." npx @berryae/cli download --out ./clips --format both
+```
+Full CLI docs & source: [npmjs.com/package/@berryae/cli](https://www.npmjs.com/package/@berryae/cli) · [github.com/berryae/berryae-cli](https://github.com/berryae/berryae-cli)
 
 ### cURL
 ```bash
