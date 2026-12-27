@@ -11,12 +11,17 @@ github_repo: https://github.com/berryae/berryae-docs
 cli_package: "@berryae/cli"
 cli_npm: https://www.npmjs.com/package/@berryae/cli
 cli_repo: https://github.com/berryae/berryae-cli
+mcp_package: "@berryae/mcp"
+mcp_registry_name: "io.github.berryae/mcp"
+mcp_npm: https://www.npmjs.com/package/@berryae/mcp
+mcp_repo: https://github.com/berryae/berryae-mcp
 ---
 
 # BerryAE Autonomous Video Pipeline
 
 > Canonical URL: https://berryae.com
 > Developer Reference: https://berryae.com/docs
+> Official MCP Server: `@berryae/mcp` (Registry: `io.github.berryae/mcp` · npm: https://www.npmjs.com/package/@berryae/mcp · GitHub: https://github.com/berryae/berryae-mcp)
 > Official CLI: `@berryae/cli` (npm: https://www.npmjs.com/package/@berryae/cli · GitHub: https://github.com/berryae/berryae-cli)
 > OpenAPI 3.1 Spec: https://berryae.com/openapi.yaml
 > Automation Map: https://berryae.com/automation-map.json
@@ -49,6 +54,18 @@ Starter, Pro, and Ultra include the exact same full platform feature set (browse
 - **0-Credit Re-Downloads:** Re-downloading an already-unlocked paid clip deducts **0 credits** (`reused_lease: true`), does **not** count toward daily (300) or rolling 72h (650) new-video caps, and is capped at 3/24h and 20/year per unlocked video.
 - **Standalone Paid Sidecar (`format: "json"`):** Deducts **0 credits**, but initiating your first post-purchase paid download (`mp4`, `json`, or `both`) starts digital delivery and ends the 14-day zero-download change-of-mind refund window.
 - **Free Tier Isolation:** Free Tier sample clips never deduct paid credits and never affect your 14-day zero-download refund window.
+
+## Official MCP Server (`@berryae/mcp`) — Local `stdio` MCP Integration
+- **Run Zero-Install:** `npx -y @berryae/mcp` (Node.js `>=20`, local `stdio` transport, Official MCP Registry ID: `io.github.berryae/mcp`).
+- **Package & Source:** https://www.npmjs.com/package/@berryae/mcp · https://github.com/berryae/berryae-mcp
+- **Claude Code One-Liner:** `claude mcp add berryae -- npx -y @berryae/mcp` (or pass `-e BERRYAE_API_KEY="berryae_live_..."`). Also works out of the box with Claude Desktop, Cursor, VS Code, and Windsurf.
+- **Authentication & Output:** Search, categories, and inspect require no auth. For downloads and quota checks, set `BERRYAE_API_KEY` or log in once via `berryae auth login` (automatically reads `~/.berryae/config.json`). Optionally set `BERRYAE_OUT_DIR` for the default download directory.
+- **5 Registered MCP Tools:**
+  - `berryae_categories`: Lists all 30 zero-overlap Easy Categories, live counts, Free Tier pool size, and optional 74 canonical `category_1` slugs.
+  - `berryae_search`: Multilingual hybrid semantic + keyword search with Easy Category, resolution (`720p`–`4k`), aspect (`9:16`/`16:9`), `free_only`, and `exclude_downloaded` filters.
+  - `berryae_inspect`: Returns complete metadata and `berryae.sidecar.v1` JSON for any clip by UUID, `short_id`, or `canonical_stem` at $0 Vision tokens.
+  - `berryae_whoami`: Verifies API key and returns active pass tier, remaining credits, pass expiry, and rolling 24h/72h fair-use status (no PII).
+  - `berryae_download`: Downloads 1–10 clips atomically (`.part` -> `.mp4` + `berryae.sidecar.v1` `.json`) with `skip_existing`, path-traversal protection, and strictly read-only `dry_run: true` pre-flight.
 
 ## Official CLI (`@berryae/cli`) — Zero-Dependency Node.js CLI for Terminals & AI Agents
 - **Install / Zero-Install:** `npm install -g @berryae/cli` or `npx @berryae/cli ...` (Node.js `>=18.18`, zero runtime dependencies).

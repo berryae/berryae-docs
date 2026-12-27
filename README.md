@@ -3,6 +3,7 @@
 Official public documentation, OpenAPI 3.1 specification, agent skill instructions (`SKILL.md`), deterministic automation map (`berryae.automation-map.v1`), and runnable integration examples for **[BerryAE](https://berryae.com)** — AI-native commercial microstock video infrastructure.
 
 - **Web Developer Reference:** https://berryae.com/docs
+- **Official MCP Server (`@berryae/mcp` · `io.github.berryae/mcp`):** https://www.npmjs.com/package/@berryae/mcp · https://github.com/berryae/berryae-mcp
 - **Official CLI (`@berryae/cli`):** https://www.npmjs.com/package/@berryae/cli · https://github.com/berryae/berryae-cli
 - **Agent Skill File (`SKILL.md`):** https://berryae.com/SKILL.md
 - **Machine-Readable Index (`llms.txt`):** https://berryae.com/llms.txt
@@ -80,6 +81,16 @@ Generate personal API keys (`berryae_live_...`) at [https://berryae.com/account#
 ---
 
 ## Quickstart Examples
+
+### Official MCP Server (`@berryae/mcp` — Registry ID: `io.github.berryae/mcp`)
+```bash
+# Claude Code one-liner (Node.js >= 20, local stdio transport)
+claude mcp add berryae -- npx -y @berryae/mcp
+
+# Or with your personal API key for downloads & quota checks
+claude mcp add berryae -e BERRYAE_API_KEY="berryae_live_..." -- npx -y @berryae/mcp
+```
+Works with Claude Desktop, Claude Code, Cursor, VS Code, and Windsurf (5 tools: `berryae_categories`, `berryae_search`, `berryae_inspect`, `berryae_whoami`, `berryae_download`). Full setup snippets & source: [berryae.com/docs#mcp](https://berryae.com/docs#mcp) · [npmjs.com/package/@berryae/mcp](https://www.npmjs.com/package/@berryae/mcp) · [github.com/berryae/berryae-mcp](https://github.com/berryae/berryae-mcp)
 
 ### Official CLI (`@berryae/cli` — Node.js 18.18+, zero runtime dependencies)
 ```bash
